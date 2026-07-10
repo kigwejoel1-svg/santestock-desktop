@@ -1,0 +1,109 @@
+{% extends 'stock/base.html' %}
+
+{% block content %}
+<div class="card shadow-sm bg-white">
+    <div class="card-body p-5">
+
+        <div class="mb-4">
+            <h3 class="fw-bold mb-1"><i class="bi bi-shield-check text-success me-2"></i>Journal d'Audit</h3>
+            <p class="text-muted mb-0">Historique immuable de toutes les opérations sensibles effectuées dans l'application.</p>
+        </div>
+
+        <form method="GET" class="row g-2 align-items-end mb-4">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Utilisateur</label>
+                <select name="utilisateur" class="form-select">
+                    <option value="">Tous</option>
+                    {% for u in utilisateurs %}
+                        <option value="{{ u.pk }}" {% if filtre_utilisateur == u.pk|stringformat:"s" %}selected{% endif %}>
+                            {{ u.get_full_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Action</label>
+                <select name="action" class="form-select">
+                    <option value="">Toutes</option>
+                    {% for valeur, libelle in actions %}
+                        <option value="{{ valeur }}" {% if filtre_action == valeur %}selected{% endif %}>{{ libelle }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Période</label>
+                <select name="periode" class="form-select">
+                    <option value="">Toutes</option>
+                    <option value="jour" {% if filtre_periode == 'jour' %}selected{% endif %}>Aujourd'hui</option>
+                    <option value="semaine" {% if filtre_periode == 'semaine' %}selected{% endif %}>Cette semaine</option>
+                    <option value="mois" {% if filtre_periode == 'mois' %}selected{% endif %}>Ce mois</option>
+                    <option value="annee" {% if filtre_periode == 'annee' %}selected{% endif %}>Cette année</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-success fw-bold w-100"><i class="bi bi-funnel-fill me-1"></i>Filtrer</button>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light text-secondary small text-uppercase">
+                    <tr>
+                        <th class="py-3 px-4">Date & Heure</th>
+                        <th>Utilisateur</th>
+                        <th>Rôle</th>
+                        <th>Action</th>
+                        <th>Cible</th>
+                        <th>Détails</th>
+                        <th>Adresse IP</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entree in page_obj %}
+                    <tr>
+                        <td class="px-4">
+                            <span class="fw-semibold text-dark">{{ entree.date_heure|date:"d/m/Y" }}</span><br>
+                            <small class="text-muted">{{ entree.date_heure|date:"H:i:s" }}</small>
+                        </td>
+                        <td>{{ entree.nom_utilisateur|default:"—" }}</td>
+                        <td>
+                            {% if entree.role %}
+                                <span class="badge bg-light text-dark border rounded-pill px-2">{{ entree.role }}</span>
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                        <td><span class="badge bg-secondary-subtle text-dark border rounded-pill px-2">{{ entree.get_action_display }}</span></td>
+                        <td>{{ entree.cible|default:"—" }}</td>
+                        <td class="text-secondary small">{{ entree.details|default:"—" }}</td>
+                        <td class="text-muted small">{{ entree.adresse_ip|default:"—" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox fs-1 text-light-emphasis d-block mb-2"></i>
+                            Aucune entrée ne correspond aux filtres sélectionnés.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <nav class="mt-3">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&utilisateur={{ filtre_utilisateur }}&action={{ filtre_action }}&periode={{ filtre_periode }}">Précédent</a></li>
+                {% endif %}
+                <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+                {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&utilisateur={{ filtre_utilisateur }}&action={{ filtre_action }}&periode={{ filtre_periode }}">Suivant</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

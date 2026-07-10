@@ -1,0 +1,99 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SantéStock - Gestion Médicale</title>
+    <link href="{% static 'stock/vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+    <link href="{% static 'stock/vendor/fonts/plus-jakarta-sans/fonts.css' %}" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'stock/vendor/bootstrap-icons/bootstrap-icons.css' %}">
+    <style>
+        :root { --primary-color: #10b981; --dark-slate: #0f172a; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: #1e293b; }
+        .navbar { background: var(--dark-slate) !important; border-bottom: 4px solid var(--primary-color); }
+        .nav-link { font-weight: 600; color: #cbd5e1 !important; transition: 0.3s; }
+        .nav-link:hover { color: var(--primary-color) !important; }
+        .card { border: none; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .btn-primary { background-color: var(--primary-color); border: none; font-weight: 600; border-radius: 10px; padding: 10px 20px; }
+        .btn-primary:hover { background-color: #059669; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top shadow-sm py-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{% url 'dashboard' %}">
+                <i class="bi bi-capsule-pill me-2 text-success"></i>SANTÉ<span class="text-success">STOCK</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    
+                    <li class="nav-item">
+                        <span class="badge {% if is_admin %}bg-danger{% elif is_pharmacien %}bg-success{% else %}bg-warning text-dark{% endif %} me-3 p-2 px-3 rounded-pill">
+                            <i class="bi bi-person-badge-fill me-1"></i> {{ user.get_full_name|default:user.username }}{% if user_role %} — {{ user_role }}{% endif %}
+                        </span>
+                    </li>
+
+                    <li class="nav-item"><a class="nav-link px-2" href="{% url 'dashboard' %}">Tableau de Bord</a></li>
+                    <li class="nav-item"><a class="nav-link px-2" href="{% url 'liste_medicaments' %}">Inventaire</a></li>
+                    <li class="nav-item"><a class="nav-link px-2" href="{% url 'historique_mouvements' %}"><i class="bi bi-clock-history me-1"></i>Historique</a></li>
+                    <li class="nav-item"><a class="nav-link px-2" href="{% url 'historique_ventes' %}"><i class="bi bi-cart-check me-1"></i>Ventes</a></li>
+                    {% if is_admin or is_pharmacien %}
+                    <li class="nav-item"><a class="nav-link px-2" href="{% url 'lots_perimes' %}"><i class="bi bi-trash3-fill me-1"></i>Stock Périmé</a></li>
+                    {% endif %}
+                    {% if is_admin %}
+                    <li class="nav-item"><a class="nav-link px-2" href="{% url 'liste_utilisateurs' %}"><i class="bi bi-people-fill me-1"></i>Utilisateurs</a></li>
+                    <li class="nav-item"><a class="nav-link px-2" href="{% url 'journal_audit' %}"><i class="bi bi-shield-check me-1"></i>Audit</a></li>
+                    {% endif %}
+
+                    {% if is_admin or is_pharmacien %}
+                    <li class="nav-item ms-2">
+                        <a class="btn btn-primary btn-sm d-flex align-items-center" href="{% url 'enregistrer_mouvement' %}">
+                            <i class="bi bi-plus-circle me-1"></i> Mouvement Stock
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    <li class="nav-item ms-3">
+                        <form method="POST" action="{% url 'logout' %}" class="mb-0">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-light border-0 text-danger fw-bold">
+                                <i class="bi bi-power me-1"></i> Quitter
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show card p-3 mb-3" role="alert">
+                    <div class="d-flex align-items-center">
+                        <i class="bi {% if message.tags == 'error' %}bi-exclamation-octagon-fill{% else %}bi-check-circle-fill{% endif %} me-2 fs-5"></i>
+                        <div>{{ message }}</div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <div class="container py-4">
+        {% block content %}
+        {% endblock %}
+    </div>
+
+    <footer class="py-4 text-center text-muted mt-5">
+        <small>&copy; 2026 SantéStock CI - Système de Gestion Hospitalière Connecté</small>
+    </footer>
+
+    <script src="{% static 'stock/vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+</body>
+</html>

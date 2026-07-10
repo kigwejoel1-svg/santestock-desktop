@@ -1,0 +1,178 @@
+{% extends 'stock/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+
+        <div class="d-flex align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold mb-1">
+                    {% if medicament %}
+                        <i class="bi bi-pencil-fill text-success me-2"></i>Modifier un Médicament
+                    {% else %}
+                        <i class="bi bi-plus-circle-fill text-success me-2"></i>Ajouter un Médicament
+                    {% endif %}
+                </h3>
+                <p class="text-muted mb-0">
+                    {% if medicament %}
+                        Mettre à jour les informations de « {{ medicament.nom }} ».
+                    {% else %}
+                        Enregistrer un nouveau médicament dans la base de données.
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <div class="card shadow border-0 rounded-4">
+            <div class="card-body p-4 p-lg-5">
+
+                {% if error %}
+                <div class="alert alert-danger d-flex align-items-center mb-4 rounded-3">
+                    <i class="bi bi-exclamation-octagon-fill me-2 fs-5"></i>
+                    <span>{{ error }}</span>
+                </div>
+                {% endif %}
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="row g-3">
+
+                        <!-- Nom -->
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">
+                                Nom du médicament <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" name="nom" class="form-control form-control-lg"
+                                   placeholder="Ex : Amoxicilline 500mg"
+                                   value="{{ data.nom|default:'' }}" required>
+                        </div>
+
+                        <!-- Molécule -->
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">
+                                Molécule / Principe actif <span class="text-muted fw-normal">(Optionnel)</span>
+                            </label>
+                            <input type="text" name="molecule" class="form-control"
+                                   placeholder="Ex : Amoxicilline trihydrate"
+                                   value="{{ data.molecule|default:'' }}">
+                        </div>
+
+                        <!-- Catégorie -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                Catégorie <span class="text-danger">*</span>
+                            </label>
+                            <select name="categorie" class="form-select" required>
+                                <option value="">-- Sélectionner --</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat.id }}"
+                                    {% if data.categorie == cat.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ cat.nom }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Prix unitaire -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                Prix Unitaire (F CFA) <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <input type="number" name="prix_unitaire" class="form-control"
+                                       placeholder="Ex : 1500" min="0" step="1"
+                                       value="{{ data.prix_unitaire|default:'' }}" required>
+                                <span class="input-group-text">F CFA</span>
+                            </div>
+                        </div>
+
+                        <!-- Quantité initiale (création uniquement) / Stock actuel (modification) -->
+                        <div class="col-md-6">
+                            {% if medicament %}
+                                <label class="form-label fw-semibold">Stock actuel</label>
+                                <div class="form-control bg-light d-flex align-items-center justify-content-between">
+                                    <span class="fw-bold">{{ medicament.quantite_stock }} unité(s)</span>
+                                    <a href="{% url 'enregistrer_mouvement' %}" class="small">
+                                        <i class="bi bi-arrow-left-right me-1"></i>Modifier via un mouvement
+                                    </a>
+                                </div>
+                                <small class="text-muted">Le stock ne se modifie que par une entrée/sortie tracée, jamais ici.</small>
+                            {% else %}
+                                <label class="form-label fw-semibold">
+                                    Quantité initiale en stock
+                                </label>
+                                <input type="number" name="quantite_stock" class="form-control"
+                                       min="0" value="{{ data.quantite_stock|default:'0' }}">
+                            {% endif %}
+                        </div>
+
+                        <!-- Prix d'achat initial (création uniquement) -->
+                        {% if not medicament %}
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                Prix d'achat unitaire <small class="text-muted fw-normal">(Optionnel)</small>
+                            </label>
+                            <div class="input-group">
+                                <input type="number" name="prix_achat" class="form-control"
+                                       placeholder="Ex : 800" min="0" step="1"
+                                       value="{{ data.prix_achat|default:'' }}">
+                                <span class="input-group-text">F CFA</span>
+                            </div>
+                            <small class="text-muted">Sert à valoriser correctement ce lot s'il doit être écarté pour péremption.</small>
+                        </div>
+                        {% endif %}
+
+                        <!-- Seuil d'alerte -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                Seuil d'alerte
+                                <small class="text-muted fw-normal">(déclenche l'alerte si stock ≤ seuil)</small>
+                            </label>
+                            <input type="number" name="seuil_alerte" class="form-control"
+                                   min="0" value="{{ data.seuil_alerte|default:'10' }}">
+                        </div>
+
+                        <!-- Date d'expiration : uniquement à la création (fixe la date du lot initial).
+                             En modification, la péremption est dérivée des lots — voir "Mouvement de stock". -->
+                        {% if not medicament %}
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">
+                                Date d'expiration <span class="text-danger">*</span>
+                            </label>
+                            <input type="date" name="date_expiration" class="form-control form-control-lg"
+                                   value="{{ data.date_expiration|default:'' }}" min="{{ today|date:'Y-m-d' }}" required>
+                        </div>
+                        {% else %}
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Péremption la plus proche</label>
+                            <div class="form-control bg-light d-flex align-items-center justify-content-between">
+                                <span class="fw-bold">{{ medicament.date_expiration|date:"d/m/Y" }}</span>
+                                <a href="{% url 'detail_lots' medicament.id %}" class="small">
+                                    <i class="bi bi-boxes me-1"></i>Voir le détail des lots
+                                </a>
+                            </div>
+                            <small class="text-muted">Dérivée automatiquement des lots reçus (voir Mouvement de stock pour ajouter une entrée).</small>
+                        </div>
+                        {% endif %}
+
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success fw-bold py-3 fs-6 rounded-3">
+                            <i class="bi bi-check-circle-fill me-2"></i>{% if medicament %}Enregistrer les Modifications{% else %}Enregistrer le Médicament{% endif %}
+                        </button>
+                        <a href="{% url 'liste_medicaments' %}" class="btn btn-light border fw-semibold rounded-3">
+                            <i class="bi bi-arrow-left me-1"></i>Retour à l'Inventaire
+                        </a>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

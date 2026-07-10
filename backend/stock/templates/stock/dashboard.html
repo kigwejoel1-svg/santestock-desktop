@@ -1,0 +1,381 @@
+{% extends 'stock/base.html' %}
+
+{% block content %}
+
+<!-- En-tête de bienvenue -->
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">
+            <i class="bi bi-grid-1x2-fill text-success me-2"></i>Tableau de Bord
+        </h3>
+        <p class="text-muted mb-0">
+            <i class="bi bi-calendar3 me-1"></i>
+            Situation du <strong>{{ today|date:"l d F Y" }}</strong> —
+            <span class="badge {% if is_admin %}bg-danger{% elif is_pharmacien %}bg-success{% else %}bg-warning text-dark{% endif %} rounded-pill px-3">
+                {{ user.get_full_name|default:user.username }}
+            </span>
+        </p>
+    </div>
+    <a href="{% url 'nouvelle_vente' %}" class="btn btn-warning fw-bold px-4 py-2 rounded-3 text-dark">
+        <i class="bi bi-cart-plus me-2"></i>Nouvelle Vente
+    </a>
+</div>
+
+<!-- === CARTES STATISTIQUES === -->
+<div class="row g-4 mb-4">
+
+    <!-- Total médicaments -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100 rounded-4 overflow-hidden">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted small text-uppercase fw-semibold mb-1">Total Médicaments</p>
+                        <h2 class="fw-bold text-dark mb-0">{{ total_medicaments }}</h2>
+                        <small class="text-success"><i class="bi bi-capsule-pill me-1"></i>Références en catalogue</small>
+                    </div>
+                    <div class="bg-primary bg-opacity-10 rounded-3 p-3">
+                        <i class="bi bi-boxes fs-2 text-primary"></i>
+                    </div>
+                </div>
+            </div>
+            <div style="height:4px; background: linear-gradient(90deg, #3b82f6, #6366f1);"></div>
+        </div>
+    </div>
+
+    <!-- Alertes stock -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100 rounded-4 overflow-hidden">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted small text-uppercase fw-semibold mb-1">Alertes Stock</p>
+                        <h2 class="fw-bold {% if alertes_count > 0 %}text-warning{% else %}text-success{% endif %} mb-0">{{ alertes_count }}</h2>
+                        <small class="text-muted">Articles sous le seuil critique</small>
+                    </div>
+                    <div class="bg-warning bg-opacity-10 rounded-3 p-3">
+                        <i class="bi bi-exclamation-triangle-fill fs-2 text-warning"></i>
+                    </div>
+                </div>
+            </div>
+            <div style="height:4px; background: linear-gradient(90deg, #f59e0b, #ef4444);"></div>
+        </div>
+    </div>
+
+    <!-- Expirés -->
+    <div class="col-sm-6 col-xl-3">
+        <a href="{% url 'lots_perimes' %}" class="card border-0 shadow-sm h-100 rounded-4 overflow-hidden text-decoration-none">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted small text-uppercase fw-semibold mb-1">Périmés</p>
+                        <h2 class="fw-bold {% if expires_count > 0 %}text-danger{% else %}text-success{% endif %} mb-0">{{ expires_count }}</h2>
+                        <small class="text-muted">Médicaments hors date</small>
+                    </div>
+                    <div class="bg-danger bg-opacity-10 rounded-3 p-3">
+                        <i class="bi bi-calendar-x-fill fs-2 text-danger"></i>
+                    </div>
+                </div>
+            </div>
+            <div style="height:4px; background: linear-gradient(90deg, #ef4444, #dc2626);"></div>
+        </a>
+    </div>
+
+    <!-- Ventes du jour -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100 rounded-4 overflow-hidden">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted small text-uppercase fw-semibold mb-1">Ventes Aujourd'hui</p>
+                        <h2 class="fw-bold text-success mb-0">{{ nb_ventes_jour }}</h2>
+                        <small class="text-success fw-semibold">
+                            <i class="bi bi-cash-coin me-1"></i>{{ ca_jour }} F CFA
+                        </small>
+                    </div>
+                    <div class="bg-success bg-opacity-10 rounded-3 p-3">
+                        <i class="bi bi-cart-check-fill fs-2 text-success"></i>
+                    </div>
+                </div>
+            </div>
+            <div style="height:4px; background: linear-gradient(90deg, #10b981, #059669);"></div>
+        </div>
+    </div>
+
+</div>
+<!-- FIN CARTES -->
+
+<!-- === CARTES SECONDAIRES === -->
+<div class="row g-4 mb-4">
+
+    <!-- CA du mois -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100 rounded-4 overflow-hidden">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted small text-uppercase fw-semibold mb-1">Chiffre d'Affaires du Mois</p>
+                        <h2 class="fw-bold text-dark mb-0">{{ ca_mois }} <small class="fs-6 text-muted">F CFA</small></h2>
+                        <small class="text-muted">{{ nb_ventes_mois }} vente{% if nb_ventes_mois > 1 %}s{% endif %} ce mois</small>
+                    </div>
+                    <div class="bg-info bg-opacity-10 rounded-3 p-3">
+                        <i class="bi bi-graph-up-arrow fs-2 text-info"></i>
+                    </div>
+                </div>
+            </div>
+            <div style="height:4px; background: linear-gradient(90deg, #0ea5e9, #0284c7);"></div>
+        </div>
+    </div>
+
+    <!-- Proches péremption -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100 rounded-4 overflow-hidden">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted small text-uppercase fw-semibold mb-1">Proches Péremption</p>
+                        <h2 class="fw-bold {% if proches_peremption_count > 0 %}text-warning{% else %}text-success{% endif %} mb-0">{{ proches_peremption_count }}</h2>
+                        <small class="text-muted">D'ici {{ seuil_peremption_jours }} jours</small>
+                    </div>
+                    <div class="bg-warning bg-opacity-10 rounded-3 p-3">
+                        <i class="bi bi-hourglass-split fs-2 text-warning"></i>
+                    </div>
+                </div>
+            </div>
+            <div style="height:4px; background: linear-gradient(90deg, #f59e0b, #d97706);"></div>
+        </div>
+    </div>
+
+    <!-- Dernier vendeur connecté -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100 rounded-4 overflow-hidden">
+            <div class="card-body p-4">
+                <p class="text-muted small text-uppercase fw-semibold mb-1">Dernière Connexion</p>
+                {% if derniere_connexion %}
+                    <h6 class="fw-bold text-dark mb-0">{{ derniere_connexion.nom_utilisateur }}</h6>
+                    <small class="text-muted">{{ derniere_connexion.role }} — {{ derniere_connexion.date_heure|date:"d/m/Y H:i" }}</small>
+                {% else %}
+                    <span class="text-muted">Aucune connexion enregistrée.</span>
+                {% endif %}
+            </div>
+            <div style="height:4px; background: linear-gradient(90deg, #6366f1, #4f46e5);"></div>
+        </div>
+    </div>
+
+    <!-- Dernier paiement -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100 rounded-4 overflow-hidden">
+            <div class="card-body p-4">
+                <p class="text-muted small text-uppercase fw-semibold mb-1">Dernier Paiement</p>
+                {% if derniere_vente %}
+                    <h6 class="fw-bold text-dark mb-0">{{ derniere_vente.montant_total }} F CFA</h6>
+                    <small class="text-muted">
+                        {{ derniere_vente.get_mode_paiement_display }} — {{ derniere_vente.date_vente|date:"d/m/Y H:i" }}
+                    </small>
+                {% else %}
+                    <span class="text-muted">Aucune vente enregistrée.</span>
+                {% endif %}
+            </div>
+            <div style="height:4px; background: linear-gradient(90deg, #10b981, #059669);"></div>
+        </div>
+    </div>
+
+</div>
+<!-- FIN CARTES SECONDAIRES -->
+
+<!-- === LIGNE CENTRALE === -->
+<div class="row g-4 mb-4">
+
+    <!-- Stocks critiques -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 rounded-4 h-100">
+            <div class="card-header bg-white border-0 px-4 pt-4 pb-2 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold text-dark mb-0">
+                    <i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>Stocks Critiques
+                </h6>
+                <a href="{% url 'liste_medicaments' %}" class="btn btn-sm btn-light border fw-semibold">
+                    Voir tout <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+            <div class="card-body px-4 pb-4 pt-2">
+                {% if alertes_stock %}
+                    {% for med in alertes_stock %}
+                    <div class="d-flex align-items-center justify-content-between py-2 border-bottom">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-danger bg-opacity-10 rounded-circle p-2 me-3">
+                                <i class="bi bi-capsule text-danger"></i>
+                            </div>
+                            <div>
+                                <div class="fw-semibold text-dark small">{{ med.nom }}</div>
+                                <div class="text-muted" style="font-size:0.78rem;">Seuil : {{ med.seuil_alerte }} unités</div>
+                            </div>
+                        </div>
+                        <span class="badge {% if med.quantite_stock == 0 %}bg-danger{% else %}bg-warning text-dark{% endif %} px-3 py-2 rounded-pill fw-bold">
+                            {% if med.quantite_stock == 0 %}ÉPUISÉ{% else %}{{ med.quantite_stock }} restants{% endif %}
+                        </span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-4 text-muted">
+                        <i class="bi bi-check-circle-fill text-success fs-1 d-block mb-2"></i>
+                        <strong>Tous les stocks sont suffisants.</strong>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Mouvements récents -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 rounded-4 h-100">
+            <div class="card-header bg-white border-0 px-4 pt-4 pb-2 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold text-dark mb-0">
+                    <i class="bi bi-arrow-left-right text-primary me-2"></i>Derniers Mouvements
+                </h6>
+                <a href="{% url 'historique_mouvements' %}" class="btn btn-sm btn-light border fw-semibold">
+                    Voir tout <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+            <div class="card-body px-4 pb-4 pt-2">
+                {% if mouvements_recents %}
+                    {% for mouv in mouvements_recents %}
+                    <div class="d-flex align-items-center justify-content-between py-2 border-bottom">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle p-2 me-3 {% if mouv.type_mouvement == 'ENTREE' %}bg-success bg-opacity-10{% else %}bg-danger bg-opacity-10{% endif %}">
+                                <i class="bi {% if mouv.type_mouvement == 'ENTREE' %}bi-arrow-down-circle-fill text-success{% else %}bi-arrow-up-circle-fill text-danger{% endif %}"></i>
+                            </div>
+                            <div>
+                                <div class="fw-semibold text-dark small">{{ mouv.medicament.nom }}</div>
+                                <div class="text-muted" style="font-size:0.78rem;">
+                                    {{ mouv.date_mouvement|date:"d/m/Y H:i" }} — {{ mouv.motif|default:"Aucun motif"|truncatechars:30 }}
+                                </div>
+                            </div>
+                        </div>
+                        <span class="fw-bold {% if mouv.type_mouvement == 'ENTREE' %}text-success{% else %}text-danger{% endif %}">
+                            {% if mouv.type_mouvement == 'ENTREE' %}+{% else %}−{% endif %}{{ mouv.quantite }}
+                        </span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-4 text-muted">
+                        <i class="bi bi-inbox fs-1 d-block mb-2 text-light-emphasis"></i>
+                        Aucun mouvement enregistré.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- === RÉPARTITION PAIEMENTS & PÉREMPTIONS === -->
+<div class="row g-4 mb-4">
+
+    <!-- Répartition des paiements -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 rounded-4 h-100">
+            <div class="card-header bg-white border-0 px-4 pt-4 pb-2">
+                <h6 class="fw-bold text-dark mb-0">
+                    <i class="bi bi-pie-chart-fill text-info me-2"></i>Répartition des Paiements (ce mois)
+                </h6>
+            </div>
+            <div class="card-body px-4 pb-4 pt-2">
+                {% if repartition_paiements %}
+                    {% for ligne in repartition_paiements %}
+                    <div class="d-flex align-items-center justify-content-between py-2 border-bottom">
+                        <div>
+                            <div class="fw-semibold text-dark small">{{ ligne.libelle }}</div>
+                            <div class="text-muted" style="font-size:0.78rem;">{{ ligne.nombre }} transaction{% if ligne.nombre > 1 %}s{% endif %}</div>
+                        </div>
+                        <span class="fw-bold text-success">{{ ligne.total }} F CFA</span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-4 text-muted">
+                        <i class="bi bi-inbox fs-1 d-block mb-2 text-light-emphasis"></i>
+                        Aucune vente ce mois-ci.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Proches péremption -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 rounded-4 h-100">
+            <div class="card-header bg-white border-0 px-4 pt-4 pb-2 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold text-dark mb-0">
+                    <i class="bi bi-hourglass-split text-warning me-2"></i>Proches de la Péremption
+                </h6>
+                <a href="{% url 'liste_medicaments' %}" class="btn btn-sm btn-light border fw-semibold">
+                    Voir tout <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+            <div class="card-body px-4 pb-4 pt-2">
+                {% if proches_peremption %}
+                    {% for med in proches_peremption %}
+                    <div class="d-flex align-items-center justify-content-between py-2 border-bottom">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-warning bg-opacity-10 rounded-circle p-2 me-3">
+                                <i class="bi bi-capsule text-warning"></i>
+                            </div>
+                            <div>
+                                <div class="fw-semibold text-dark small">{{ med.nom }}</div>
+                                <div class="text-muted" style="font-size:0.78rem;">{{ med.quantite_a_risque }} unité(s) concernée(s)</div>
+                            </div>
+                        </div>
+                        <span class="badge bg-warning-subtle text-warning border border-warning px-3 py-2 rounded-pill fw-bold">
+                            {{ med.date_expiration|date:"d/m/Y" }}
+                        </span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-4 text-muted">
+                        <i class="bi bi-check-circle-fill text-success fs-1 d-block mb-2"></i>
+                        <strong>Aucun médicament proche de la péremption.</strong>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- === ACTIONS RAPIDES === -->
+<div class="card shadow-sm border-0 rounded-4">
+    <div class="card-body p-4">
+        <h6 class="fw-bold text-dark mb-3">
+            <i class="bi bi-lightning-charge-fill text-warning me-2"></i>Actions Rapides
+        </h6>
+        <div class="row g-3">
+            <div class="col-6 col-md-3">
+                <a href="{% url 'nouvelle_vente' %}" class="btn btn-warning w-100 fw-bold py-3 text-dark rounded-3">
+                    <i class="bi bi-cart-plus d-block fs-3 mb-1"></i>
+                    <span class="small">Nouvelle Vente</span>
+                </a>
+            </div>
+            <div class="col-6 col-md-3">
+                <a href="{% url 'liste_medicaments' %}" class="btn btn-outline-primary w-100 fw-semibold py-3 rounded-3">
+                    <i class="bi bi-boxes d-block fs-3 mb-1"></i>
+                    <span class="small">Inventaire</span>
+                </a>
+            </div>
+            {% if is_admin or is_pharmacien %}
+            <div class="col-6 col-md-3">
+                <a href="{% url 'enregistrer_mouvement' %}" class="btn btn-outline-success w-100 fw-semibold py-3 rounded-3">
+                    <i class="bi bi-plus-circle d-block fs-3 mb-1"></i>
+                    <span class="small">Mouvement Stock</span>
+                </a>
+            </div>
+            {% endif %}
+            <div class="col-6 col-md-3">
+                <a href="{% url 'historique_ventes' %}" class="btn btn-outline-secondary w-100 fw-semibold py-3 rounded-3">
+                    <i class="bi bi-receipt d-block fs-3 mb-1"></i>
+                    <span class="small">Historique Ventes</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

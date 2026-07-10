@@ -1,0 +1,56 @@
+{% extends 'stock/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+
+        <div class="d-flex align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold mb-1"><i class="bi bi-x-octagon-fill text-danger me-2"></i>Annuler une Vente</h3>
+                <p class="text-muted mb-0">Cette action restaure automatiquement le stock. Une vente n'est jamais supprimée.</p>
+            </div>
+        </div>
+
+        <div class="card shadow border-0 rounded-4">
+            <div class="card-body p-4 p-lg-5">
+
+                <div class="alert alert-warning rounded-3">
+                    <strong>{{ vente.numero_facture }}</strong> — {{ vente.date_vente|date:"d/m/Y H:i" }}<br>
+                    Vendeur : {{ vente.vendeur.get_full_name|default:vente.vendeur.username }}<br>
+                    Montant : <strong>{{ vente.montant_total }} F CFA</strong> — Paiement : {{ vente.get_mode_paiement_display }}
+                </div>
+
+                {% if error %}
+                <div class="alert alert-danger d-flex align-items-center mb-4 rounded-3">
+                    <i class="bi bi-exclamation-octagon-fill me-2 fs-5"></i>
+                    <span>{{ error }}</span>
+                </div>
+                {% endif %}
+
+                <form method="POST" onsubmit="return confirm('Confirmer l\'annulation de cette vente ? Le stock sera restauré automatiquement.');">
+                    {% csrf_token %}
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            Motif de l'annulation <span class="text-danger">*</span>
+                        </label>
+                        <textarea name="motif" class="form-control" rows="3" required
+                                  placeholder="Ex : Erreur de saisie, produit retourné par le patient..."></textarea>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-danger fw-bold py-3 fs-6 rounded-3">
+                            <i class="bi bi-x-circle-fill me-2"></i>Confirmer l'annulation
+                        </button>
+                        <a href="{% url 'historique_ventes' %}" class="btn btn-light border fw-semibold rounded-3">
+                            <i class="bi bi-arrow-left me-1"></i>Retour sans annuler
+                        </a>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

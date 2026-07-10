@@ -1,0 +1,99 @@
+{% extends 'stock/base.html' %}
+
+{% block content %}
+<div class="card shadow-sm bg-white">
+    <div class="card-body p-5">
+
+        <div class="row align-items-center mb-4 g-3">
+            <div class="col-md-6">
+                <h3 class="fw-bold mb-1"><i class="bi bi-people-fill text-success me-2"></i>Gestion des Utilisateurs</h3>
+                <p class="text-muted mb-0">Administrateur, Pharmacien, Caissier — un seul utilisateur actif par rôle.</p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <a href="{% url 'creer_utilisateur' %}" class="btn btn-success fw-bold rounded-3">
+                    <i class="bi bi-person-plus-fill me-1"></i> Créer un utilisateur
+                </a>
+            </div>
+        </div>
+
+        <hr class="text-muted opacity-25 mb-4">
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light text-secondary small text-uppercase">
+                    <tr>
+                        <th class="py-3 px-4">Utilisateur</th>
+                        <th>Identifiant</th>
+                        <th>Rôle</th>
+                        <th>Statut</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for utilisateur in utilisateurs %}
+                    <tr>
+                        <td class="py-3 px-4 fw-semibold text-dark">{{ utilisateur.get_full_name }}</td>
+                        <td class="text-secondary">{{ utilisateur.username }}</td>
+                        <td>
+                            {% with role=utilisateur.groups.first.name %}
+                                {% if role %}
+                                    <span class="badge {% if role == 'Administrateur' %}bg-danger{% elif role == 'Pharmacien' %}bg-success{% else %}bg-warning text-dark{% endif %} rounded-pill px-3 py-2">
+                                        {{ role }}
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary rounded-pill px-3 py-2">Aucun rôle</span>
+                                {% endif %}
+                            {% endwith %}
+                        </td>
+                        <td>
+                            {% if utilisateur.is_active %}
+                                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2">
+                                    <i class="bi bi-check-circle-fill me-1"></i>Actif
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary-subtle text-secondary border rounded-pill px-3 py-2">
+                                    <i class="bi bi-slash-circle-fill me-1"></i>Désactivé
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <div class="d-flex gap-2 justify-content-center">
+                                <a href="{% url 'modifier_utilisateur' utilisateur.pk %}" class="btn btn-sm btn-outline-primary rounded-3">
+                                    <i class="bi bi-pencil-fill"></i>
+                                </a>
+                                <a href="{% url 'reinitialiser_mot_de_passe' utilisateur.pk %}" class="btn btn-sm btn-outline-secondary rounded-3">
+                                    <i class="bi bi-key-fill"></i>
+                                </a>
+                                {% if utilisateur != request.user %}
+                                <form method="POST" action="{% url 'toggler_utilisateur' utilisateur.pk %}" class="d-inline mb-0"
+                                      onsubmit="return confirm('Confirmer le changement de statut de {{ utilisateur.get_full_name }} ?');">
+                                    {% csrf_token %}
+                                    {% if utilisateur.is_active %}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-3">
+                                            <i class="bi bi-slash-circle-fill"></i>
+                                        </button>
+                                    {% else %}
+                                        <button type="submit" class="btn btn-sm btn-outline-success rounded-3">
+                                            <i class="bi bi-check-circle-fill"></i>
+                                        </button>
+                                    {% endif %}
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            <i class="bi bi-people fs-1 text-light-emphasis d-block mb-2"></i>
+                            Aucun utilisateur créé pour le moment.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

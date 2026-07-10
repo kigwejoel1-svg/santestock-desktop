@@ -1,0 +1,96 @@
+name: Build SantéStock Desktop
+
+# Se déclenche sur un tag de version (ex: v1.0.0) ou manuellement depuis l'onglet
+# Actions de GitHub. Compile en parallèle sur un runner Windows (.exe) et un runner
+# macOS (.dmg) — PyInstaller et electron-builder ne font pas de compilation croisée,
+# chaque backend doit être figé sur sa propre plateforme cible.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Installe les dépendances Python de build
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-desktop.txt
+
+      - name: Collecte les fichiers statiques
+        working-directory: backend
+        env:
+          DJANGO_SETTINGS_MODULE: gestion_stock.settings_desktop
+        run: python manage.py collectstatic --noinput
+
+      - name: Génère une base de départ vide (schéma + rôles uniquement, aucune donnée réelle)
+        # Volontairement sans données métier ni compte préexistant : un compte
+        # Administrateur avec mot de passe aléatoire est créé au premier lancement
+        # par run_desktop_server.py (assurer_admin_par_defaut). db_seed.sqlite3
+        # n'est jamais commité au dépôt (voir .gitignore) — régénéré à chaque build.
+        working-directory: backend
+        env:
+          DJANGO_SETTINGS_MODULE: gestion_stock.settings_desktop
+          SANTESTOCK_DATA_DIR: ${{ github.workspace }}/backend/.ci-seed
+        shell: bash
+        run: |
+          python manage.py migrate
+          mv "$SANTESTOCK_DATA_DIR/db.sqlite3" db_seed.sqlite3
+
+      - name: Fige le backend avec PyInstaller (Windows)
+        if: runner.os == 'Windows'
+        working-directory: backend
+        env:
+          DJANGO_SETTINGS_MODULE: gestion_stock.settings_desktop
+        run: >
+          pyinstaller --name run_desktop_server --onedir --noconsole
+          --collect-submodules django --collect-submodules stock.migrations --collect-submodules whitenoise
+          --add-data "staticfiles;staticfiles" --add-data "stock\templates;stock\templates"
+          --add-data "db_seed.sqlite3;."
+          run_desktop_server.py
+
+      - name: Fige le backend avec PyInstaller (macOS)
+        if: runner.os == 'macOS'
+        working-directory: backend
+        env:
+          DJANGO_SETTINGS_MODULE: gestion_stock.settings_desktop
+        run: >
+          pyinstaller --name run_desktop_server --onedir --windowed
+          --collect-submodules django --collect-submodules stock.migrations --collect-submodules whitenoise
+          --add-data "staticfiles:staticfiles" --add-data "stock/templates:stock/templates"
+          --add-data "db_seed.sqlite3:."
+          run_desktop_server.py
+
+      - name: Installe les dépendances Electron
+        working-directory: electron
+        run: npm install
+
+      - name: Construit l'installateur (electron-builder)
+        working-directory: electron
+        run: npx electron-builder --publish never
+
+      - name: Publie les artefacts de build
+        uses: actions/upload-artifact@v4
+        with:
+          name: santestock-${{ matrix.os }}
+          path: |
+            dist/*.exe
+            dist/*.dmg
+          if-no-files-found: warn

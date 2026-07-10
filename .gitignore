@@ -1,0 +1,22 @@
+# Données réelles : ne doivent jamais être commitées (mots de passe, données métier)
+backend/db_seed.sqlite3
+backend/seed_data.json
+backend/.dev-data/
+backend/.dev-data*/
+backend/.ci-seed/
+
+# Environnements / dépendances (réinstallés à chaque build, inutiles à versionner)
+backend/.venv-build/
+backend/staticfiles/
+electron/node_modules/
+
+# Artefacts de build (régénérés par PyInstaller / electron-builder)
+backend/build/
+backend/dist/
+backend/*.spec
+dist/
+
+# Divers
+__pycache__/
+*.pyc
+.DS_Store

@@ -1,0 +1,66 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SantéStock - Connexion</title>
+    <link href="{% static 'stock/vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+    <link href="{% static 'stock/vendor/fonts/plus-jakarta-sans/fonts.css' %}" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'stock/vendor/bootstrap-icons/bootstrap-icons.css' %}">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #0f172a; min-height: 100vh; display: flex; align-items: center; }
+        .login-card { border-radius: 20px; }
+        .btn-success { border-radius: 10px; font-weight: 700; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="text-center text-white mb-4">
+        <h1 class="fw-800"><i class="bi bi-capsule-pill text-success me-2"></i>SANTÉ<span class="text-success">STOCK</span></h1>
+        <p class="text-muted">Connectez-vous avec votre identifiant et votre mot de passe</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-5 col-lg-4">
+            <div class="card login-card shadow-lg border-0 p-4 p-lg-5">
+
+                {% if error %}
+                <div class="alert alert-danger d-flex align-items-center rounded-3">
+                    <i class="bi bi-exclamation-octagon-fill me-2 fs-5"></i>
+                    <span>{{ error }}</span>
+                </div>
+                {% endif %}
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger rounded-3">
+                    {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
+                </div>
+                {% endif %}
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="{{ form.username.id_for_label }}" class="form-label fw-semibold">{{ form.username.label }}</label>
+                        {{ form.username }}
+                        {% for e in form.username.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="mb-4">
+                        <label for="{{ form.password.id_for_label }}" class="form-label fw-semibold">{{ form.password.label }}</label>
+                        {{ form.password }}
+                        {% for e in form.password.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Se connecter
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

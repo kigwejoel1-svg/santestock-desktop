@@ -1,0 +1,139 @@
+{% extends 'stock/base.html' %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h3 class="fw-bold mb-1"><i class="bi bi-trash3-fill text-danger me-2"></i>Stock Périmé</h3>
+        <p class="text-muted mb-0">Nettoyage des lots périmés et rapport des pertes.</p>
+    </div>
+</div>
+
+<!-- Cartes de résumé -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <div class="text-muted small text-uppercase fw-semibold mb-1">Lots à traiter</div>
+            <div class="fs-2 fw-bold {% if lots_a_traiter %}text-danger{% else %}text-success{% endif %}">
+                {{ lots_a_traiter|length }}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm text-center p-3" style="border-left: 4px solid #ef4444 !important;">
+            <div class="text-muted small text-uppercase fw-semibold mb-1">Valeur à risque</div>
+            <div class="fs-2 fw-bold text-danger">{{ valeur_a_risque }} F CFA</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm text-center p-3" style="border-left: 4px solid #6b7280 !important;">
+            <div class="text-muted small text-uppercase fw-semibold mb-1">Valeur déjà perdue</div>
+            <div class="fs-2 fw-bold text-secondary">{{ valeur_perdue }} F CFA</div>
+        </div>
+    </div>
+</div>
+
+<!-- Lots à écarter -->
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-white border-0 px-4 pt-4 pb-2">
+        <h6 class="fw-bold text-dark mb-0"><i class="bi bi-exclamation-octagon-fill text-danger me-2"></i>Lots périmés encore en stock</h6>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light text-secondary small text-uppercase">
+                    <tr>
+                        <th class="py-3 px-4">Médicament</th>
+                        <th>N° de lot</th>
+                        <th>Quantité restante</th>
+                        <th>Date de péremption</th>
+                        <th>Valeur</th>
+                        <th class="text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for lot in lots_a_traiter %}
+                    <tr>
+                        <td class="px-4">
+                            <span class="fw-bold text-dark">{{ lot.medicament.nom }}</span>
+                        </td>
+                        <td>{{ lot.numero_lot|default:"—" }}</td>
+                        <td class="fw-bold text-danger">{{ lot.quantite_restante }}</td>
+                        <td>
+                            <span class="small badge bg-white border text-dark p-2">
+                                <i class="bi bi-calendar-x text-danger me-1"></i> {{ lot.date_expiration|date:"d/m/Y" }}
+                            </span>
+                        </td>
+                        <td class="text-secondary">{{ lot.quantite_restante|floatformat:0 }} × {{ lot.medicament.prix_unitaire }} F CFA</td>
+                        <td class="text-center">
+                            <form method="POST" class="mb-0"
+                                  onsubmit="return confirm('Écarter définitivement {{ lot.quantite_restante }} unité(s) périmée(s) de {{ lot.medicament.nom }} ?');">
+                                {% csrf_token %}
+                                <input type="hidden" name="lot_id" value="{{ lot.pk }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger px-3 rounded-3">
+                                    <i class="bi bi-trash3-fill me-1"></i> Écarter
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            <i class="bi bi-check-circle-fill text-success fs-1 d-block mb-2"></i>
+                            Aucun lot périmé en stock actuellement.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Historique des pertes -->
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white border-0 px-4 pt-4 pb-2">
+        <h6 class="fw-bold text-dark mb-0"><i class="bi bi-clock-history text-secondary me-2"></i>Historique des pertes pour péremption</h6>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light text-secondary small text-uppercase">
+                    <tr>
+                        <th class="py-3 px-4">Date</th>
+                        <th>Médicament</th>
+                        <th>Quantité écartée</th>
+                        <th>Péremption du lot</th>
+                        <th>Valeur perdue</th>
+                        <th>Motif</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for mouv in historique_peremptions %}
+                    <tr>
+                        <td class="px-4">{{ mouv.date_mouvement|date:"d/m/Y H:i" }}</td>
+                        <td class="fw-bold text-dark">{{ mouv.medicament.nom }}</td>
+                        <td class="text-danger fw-bold">{{ mouv.quantite }}</td>
+                        <td>
+                            {% if mouv.lot %}
+                                {{ mouv.lot.date_expiration|date:"d/m/Y" }}
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-secondary">{{ mouv.quantite|floatformat:0 }} × {{ mouv.medicament.prix_unitaire }} F CFA</td>
+                        <td class="text-muted small">{{ mouv.motif|default:"—" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox fs-1 text-light-emphasis d-block mb-2"></i>
+                            Aucune perte enregistrée pour le moment.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

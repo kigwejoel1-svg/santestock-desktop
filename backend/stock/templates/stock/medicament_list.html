@@ -1,0 +1,135 @@
+{% extends 'stock/base.html' %}
+
+{% block content %}
+<div class="card shadow-sm bg-white">
+    <div class="card-body p-5">
+        
+        <div class="row align-items-center mb-4 g-3">
+            <div class="col-md-6">
+                <h3 class="fw-bold mb-1"><i class="bi bi-boxes text-success me-2"></i>Inventaire de la Pharmacie</h3>
+                <p class="text-muted mb-0">Liste globale des stocks de médicaments et consommables référencés.</p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                {% if is_admin %}
+                    <a href="{% url 'ajouter_medicament' %}" class="btn btn-success fw-bold rounded-3">
+                        <i class="bi bi-plus-lg me-1"></i> Ajouter un Médicament
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <form method="GET" class="row g-2 align-items-center mb-4">
+            <div class="col-md-7">
+                <input type="text" name="q" value="{{ recherche }}" class="form-control"
+                       placeholder="Rechercher par nom ou molécule...">
+            </div>
+            <div class="col-md-3">
+                <select name="categorie" class="form-select">
+                    <option value="">Toutes les catégories</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if categorie_id == cat.id|stringformat:"s" %}selected{% endif %}>
+                        {{ cat.nom }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-outline-success fw-bold">
+                    <i class="bi bi-search me-1"></i> Rechercher
+                </button>
+            </div>
+        </form>
+
+        <hr class="text-muted opacity-25 mb-4">
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light text-secondary small text-uppercase">
+                    <tr>
+                        <th class="py-3 px-4">Désignation du Médicament</th>
+                        <th>Catégorie</th>
+                        <th>Quantité en Stock</th>
+                        <th>Prix Unitaire</th>
+                        <th>Péremption la plus proche</th>
+                        <th class="text-center">Actions / Autorisation</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for med in medicaments %}
+                    <tr>
+                        <td class="py-3 px-4">
+                            <span class="fw-bold text-dark fs-6">{{ med.nom }}</span><br>
+                            <span class="text-muted small"><i class="bi bi-reception-3 me-1"></i>{{ med.molecule|default:"N/A (Molécule non spécifiée)" }}</span>
+                        </td>
+                        
+                        <td>
+                            <span class="badge bg-light text-dark border p-2 px-3 rounded-pill fw-semibold">
+                                {{ med.categorie.nom }}
+                            </span>
+                        </td>
+                        
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <span class="fw-bold fs-5 me-2 {% if med.quantite_stock <= med.seuil_alerte %}text-danger{% else %}text-dark{% endif %}">
+                                    {{ med.quantite_stock }}
+                                </span>
+                                {% if med.quantite_stock <= med.seuil_alerte %}
+                                    <span class="badge bg-danger-subtle text-danger rounded-pill px-2 small">
+                                        <i class="bi bi-exclamation-triangle-fill"></i> Alerte Stock
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        
+                        <td class="fw-bold text-secondary">
+                            {{ med.prix_unitaire }} F CFA
+                        </td>
+                        
+                        <td>
+                            <a href="{% url 'detail_lots' med.id %}" class="small badge bg-white border text-dark p-2 text-decoration-none">
+                                <i class="bi bi-calendar-event text-muted me-1"></i> {{ med.date_expiration|date:"d/m/Y" }}
+                            </a>
+                        </td>
+
+                        <td class="text-center">
+                            {% if is_admin %}
+                                <div class="d-flex gap-2 justify-content-center">
+                                    <a href="{% url 'modifier_medicament' med.id %}"
+                                       class="btn btn-sm btn-outline-primary px-3 rounded-3">
+                                        <i class="bi bi-pencil-fill me-1"></i> Modifier
+                                    </a>
+                                    <form method="POST" action="{% url 'supprimer_medicament' med.id %}" class="d-inline mb-0"
+                                          onsubmit="return confirm('⚠️ Êtes-vous sûr de vouloir supprimer définitivement ce médicament de la base de données ? Cette action détruira le stock entier.');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger px-3 rounded-3">
+                                            <i class="bi bi-trash3-fill me-1"></i> Supprimer
+                                        </button>
+                                    </form>
+                                </div>
+                            {% else %}
+                                <span class="text-muted small bg-light p-2 rounded border d-inline-block">
+                                    <i class="bi bi-lock-fill text-warning me-1"></i> Lecture Seule
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            <i class="bi bi-folder-x fs-1 text-light-emphasis d-block mb-2"></i>
+                            {% if recherche or categorie_id %}
+                                Aucun médicament ne correspond à ces critères de recherche.
+                            {% else %}
+                                Aucun médicament trouvé dans la base de données PostgreSQL. <br>
+                                <span class="small text-decoration-underline">Veuillez exécuter le script SQL d'insertion.</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

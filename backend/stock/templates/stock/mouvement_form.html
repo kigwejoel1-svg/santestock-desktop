@@ -1,0 +1,140 @@
+{% extends 'stock/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white fw-bold">Enregistrer un mouvement de stock</div>
+            <div class="card-body">
+                
+                {% if error %}
+                <div class="alert alert-danger">{{ error }}</div>
+                {% endif %}
+
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Sélectionner le Médicament</label>
+                        <select name="medicament" id="medicamentSelect" class="form-select" required
+                                onchange="majLotsDisponibles()">
+                            {% for med in medicaments %}
+                            <option value="{{ med.id }}">{{ med.nom }} (En stock : {{ med.quantite_stock }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Type de Mouvement</label>
+                        <select name="type_mouvement" id="typeMouvement" class="form-select" required
+                                onchange="basculerChamps()">
+                            <option value="ENTREE">Entrée (Réapprovisionnement / Livraison)</option>
+                            <option value="SORTIE">Sortie (Ordonnance patient / Attribution service)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Quantité</label>
+                        <input type="number" name="quantite" class="form-control" min="1" required>
+                    </div>
+
+                    <div id="champsEntree">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Date de péremption du lot reçu</label>
+                            <input type="date" name="date_expiration" class="form-control" min="{{ today|date:'Y-m-d' }}">
+                            <small class="text-muted">Obligatoire pour une entrée : chaque lot conserve sa propre date de péremption, qui ne peut pas être déjà passée.</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">N° de lot <small class="text-muted">(Optionnel)</small></label>
+                            <input type="text" name="numero_lot" class="form-control" placeholder="Ex: LOT-2026-034">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Prix d'achat unitaire <small class="text-muted">(Optionnel)</small></label>
+                            <div class="input-group">
+                                <input type="number" name="prix_achat" class="form-control" min="0" step="1" placeholder="Ex: 800">
+                                <span class="input-group-text">F CFA</span>
+                            </div>
+                            <small class="text-muted">Sert à valoriser correctement ce lot s'il doit être écarté pour péremption.</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Fournisseur <small class="text-muted">(Optionnel)</small></label>
+                            <select name="fournisseur" class="form-select">
+                                <option value="">Aucun / Non applicable</option>
+                                {% for f in fournisseurs %}
+                                <option value="{{ f.id }}">{{ f.nom }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="champsSortie" style="display:none;">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Lot à sortir <small class="text-muted">(Optionnel)</small></label>
+                            <select name="lot_id" id="lotSelect" class="form-select">
+                                <option value="">Choix automatique (lot qui périme le plus tôt)</option>
+                            </select>
+                            <small class="text-muted">
+                                Par défaut, la sortie consomme automatiquement le lot qui périme le plus tôt (FEFO).
+                                Ne choisir un lot ici que pour une raison précise (lot endommagé, rappel fournisseur...).
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Motif / Commentaire</label>
+                        <input type="text" name="motif" class="form-control" placeholder="Ex: Ordonnance N°104, Lot reçu...">
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success">Valider l'opération</button>
+                        <a href="{% url 'dashboard' %}" class="btn btn-light border">Annuler</a>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ lots_par_medicament|json_script:"lots-data" }}
+<script>
+const LOTS_PAR_MEDICAMENT = JSON.parse(document.getElementById('lots-data').textContent);
+
+function majLotsDisponibles() {
+    const medId = document.getElementById('medicamentSelect').value;
+    const lots = LOTS_PAR_MEDICAMENT[medId] || [];
+    const select = document.getElementById('lotSelect');
+    select.innerHTML = '';
+
+    const optionAuto = document.createElement('option');
+    optionAuto.value = '';
+    optionAuto.textContent = 'Choix automatique (lot qui périme le plus tôt)';
+    select.appendChild(optionAuto);
+
+    lots.forEach(lot => {
+        const option = document.createElement('option');
+        option.value = lot.id;
+        let libelle = `${lot.quantite_restante} unité(s) — périme le ${lot.date_expiration}`;
+        if (lot.numero_lot) {
+            libelle += ` (Lot ${lot.numero_lot})`;
+        }
+        // .textContent (pas innerHTML) : le numéro de lot est un texte libre saisi par
+        // l'utilisateur, il ne doit jamais être interprété comme du HTML.
+        option.textContent = libelle;
+        select.appendChild(option);
+    });
+}
+
+function basculerChamps() {
+    const type = document.getElementById('typeMouvement').value;
+    document.getElementById('champsEntree').style.display = type === 'ENTREE' ? '' : 'none';
+    document.getElementById('champsSortie').style.display = type === 'SORTIE' ? '' : 'none';
+}
+
+majLotsDisponibles();
+basculerChamps();
+</script>
+{% endblock %}

@@ -1,0 +1,232 @@
+{% extends 'stock/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+
+        <div class="d-flex align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold mb-1"><i class="bi bi-cart-plus text-warning me-2"></i>Nouvelle Vente</h3>
+                <p class="text-muted mb-0">Enregistrez la vente de médicaments et générez un reçu instantané.</p>
+            </div>
+        </div>
+
+        <div class="card shadow border-0">
+            <div class="card-body p-4 p-lg-5">
+
+                {% if error %}
+                <div class="alert alert-danger d-flex align-items-center mb-4">
+                    <i class="bi bi-exclamation-octagon-fill me-2 fs-5"></i>
+                    <span>{{ error }}</span>
+                </div>
+                {% endif %}
+
+                <form method="POST" id="venteForm" onsubmit="return validerForm()">
+                    {% csrf_token %}
+
+                    <div class="row g-3 mb-4">
+                        <!-- Patient optionnel -->
+                        <div class="col-md-7">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-person-circle me-1 text-muted"></i>
+                                Patient / N° Ordonnance <span class="text-muted fw-normal">(Optionnel)</span>
+                            </label>
+                            <input type="text" name="patient" class="form-control form-control-lg"
+                                   placeholder="Ex : Konan Adjoua, Ordonnance N°105...">
+                        </div>
+
+                        <!-- Mode de paiement -->
+                        <div class="col-md-5">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-credit-card me-1 text-muted"></i>
+                                Mode de paiement <span class="text-danger">*</span>
+                            </label>
+                            <select name="mode_paiement" class="form-select form-select-lg" required>
+                                <option value="">-- Sélectionner --</option>
+                                {% for valeur, libelle in modes_paiement %}
+                                <option value="{{ valeur }}">{{ libelle }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- En-tête lignes -->
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h6 class="fw-bold text-dark mb-0">
+                            <i class="bi bi-capsule-pill text-success me-1"></i>
+                            Médicaments vendus
+                        </h6>
+                        <button type="button" class="btn btn-outline-success btn-sm fw-semibold" onclick="ajouterLigne()">
+                            <i class="bi bi-plus-lg me-1"></i> Ajouter un médicament
+                        </button>
+                    </div>
+
+                    <!-- Tableau des lignes -->
+                    <div class="table-responsive">
+                        <table class="table align-middle" id="tableLignes">
+                            <thead class="table-light text-secondary small text-uppercase">
+                                <tr>
+                                    <th style="min-width:280px">Médicament</th>
+                                    <th style="width:100px" class="text-center">Qté</th>
+                                    <th style="width:140px" class="text-end">Prix Unit.</th>
+                                    <th style="width:160px" class="text-end">Sous-total</th>
+                                    <th style="width:50px"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="lignesContainer">
+                                <!-- Lignes dynamiques injectées par JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="emptyMsg" class="text-center py-4 text-muted d-none">
+                        <i class="bi bi-cart-x fs-2 d-block mb-2 text-light-emphasis"></i>
+                        Aucun médicament ajouté. Cliquez sur "Ajouter un médicament".
+                    </div>
+
+                    <!-- Total -->
+                    <div class="card mt-4 border-0 rounded-3" style="background: var(--dark-slate);">
+                        <div class="card-body d-flex justify-content-between align-items-center px-4 py-3">
+                            <span class="text-white fw-bold fs-5 text-uppercase letter-spacing-1">
+                                <i class="bi bi-receipt me-2 text-warning"></i>Total à payer
+                            </span>
+                            <span class="fw-bold fs-3 text-warning" id="totalDisplay">0 F CFA</span>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-warning fw-bold py-3 fs-5 text-dark">
+                            <i class="bi bi-check-circle-fill me-2"></i>Valider la Vente &amp; Générer le Ticket
+                        </button>
+                        <a href="{% url 'dashboard' %}" class="btn btn-light border fw-semibold">
+                            <i class="bi bi-x-circle me-1"></i>Annuler
+                        </a>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{{ medicaments_data|json_script:"medicaments-data" }}
+<script>
+const MEDICAMENTS = JSON.parse(document.getElementById('medicaments-data').textContent);
+const medMap = {};
+MEDICAMENTS.forEach(m => { medMap[m.id] = m; });
+
+let ligneCount = 0;
+
+function buildOptions(selectedId) {
+    return MEDICAMENTS.map(m =>
+        `<option value="${m.id}" data-prix="${m.prix}" data-stock="${m.stock}" ${m.id == selectedId ? 'selected' : ''}>
+            ${m.nom} — ${m.prix.toLocaleString('fr-FR')} F CFA (stock: ${m.stock})
+        </option>`
+    ).join('');
+}
+
+function ajouterLigne(selectedId, qte) {
+    document.getElementById('emptyMsg').classList.add('d-none');
+    const id = ligneCount++;
+    const row = document.createElement('tr');
+    row.id = `ligne-${id}`;
+    row.className = 'ligne-item';
+    row.innerHTML = `
+        <td>
+            <select name="medicament_id" class="form-select form-select-sm med-select"
+                    onchange="onMedChange(${id})" required>
+                <option value="">-- Sélectionner --</option>
+                ${buildOptions(selectedId)}
+            </select>
+        </td>
+        <td>
+            <input type="number" name="quantite" class="form-control form-control-sm text-center fw-bold qte-input"
+                   id="qte-${id}" min="1" value="${qte || 1}"
+                   oninput="calcSousTotal(${id})" required>
+        </td>
+        <td class="text-end fw-semibold text-muted" id="prix-${id}">—</td>
+        <td class="text-end fw-bold text-success" id="sous-total-${id}">—</td>
+        <td class="text-center">
+            <button type="button" class="btn btn-sm btn-outline-danger px-2"
+                    onclick="supprimerLigne(${id})" title="Supprimer">
+                <i class="bi bi-trash3"></i>
+            </button>
+        </td>`;
+    document.getElementById('lignesContainer').appendChild(row);
+
+    if (selectedId) {
+        calcSousTotal(id);
+    }
+}
+
+function onMedChange(id) {
+    const select = document.querySelector(`#ligne-${id} .med-select`);
+    const opt = select ? select.options[select.selectedIndex] : null;
+    const prix = opt ? parseFloat(opt.dataset.prix || 0) : 0;
+    const stock = opt ? parseInt(opt.dataset.stock || 0) : 0;
+    const qteInput = document.getElementById(`qte-${id}`);
+    if (qteInput) qteInput.max = stock;
+    document.getElementById(`prix-${id}`).textContent = prix > 0 ? prix.toLocaleString('fr-FR') + ' F CFA' : '—';
+    calcSousTotal(id);
+}
+
+function calcSousTotal(id) {
+    const select = document.querySelector(`#ligne-${id} .med-select`);
+    const opt = select ? select.options[select.selectedIndex] : null;
+    const prix = opt ? parseFloat(opt.dataset.prix || 0) : 0;
+    const qte = parseInt(document.getElementById(`qte-${id}`)?.value || 0);
+    const sousTotal = prix * (qte > 0 ? qte : 0);
+    const el = document.getElementById(`sous-total-${id}`);
+    el.textContent = sousTotal > 0 ? sousTotal.toLocaleString('fr-FR') + ' F CFA' : '—';
+    updateTotal();
+}
+
+function updateTotal() {
+    let total = 0;
+    document.querySelectorAll('.ligne-item').forEach(row => {
+        const id = row.id.replace('ligne-', '');
+        const select = row.querySelector('.med-select');
+        const opt = select ? select.options[select.selectedIndex] : null;
+        const prix = opt ? parseFloat(opt.dataset.prix || 0) : 0;
+        const qte = parseInt(row.querySelector('.qte-input')?.value || 0);
+        total += prix * (qte > 0 ? qte : 0);
+    });
+    document.getElementById('totalDisplay').textContent = total.toLocaleString('fr-FR') + ' F CFA';
+}
+
+function supprimerLigne(id) {
+    const el = document.getElementById(`ligne-${id}`);
+    if (el) el.remove();
+    updateTotal();
+    verifierVide();
+}
+
+function verifierVide() {
+    const count = document.querySelectorAll('.ligne-item').length;
+    document.getElementById('emptyMsg').classList.toggle('d-none', count > 0);
+}
+
+function validerForm() {
+    const lignes = document.querySelectorAll('.ligne-item');
+    if (lignes.length === 0) {
+        alert('Veuillez ajouter au moins un médicament.');
+        return false;
+    }
+    for (const row of lignes) {
+        const select = row.querySelector('.med-select');
+        if (!select || !select.value) {
+            alert('Un médicament n\'a pas été sélectionné.');
+            select.focus();
+            return false;
+        }
+    }
+    return true;
+}
+
+// Ajouter une première ligne au chargement
+ajouterLigne();
+</script>
+{% endblock %}
