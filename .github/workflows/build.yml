@@ -40,11 +40,11 @@ jobs:
           DJANGO_SETTINGS_MODULE: gestion_stock.settings_desktop
         run: python manage.py collectstatic --noinput
 
-      - name: Génère une base de départ vide (schéma + rôles uniquement, aucune donnée réelle)
-        # Volontairement sans données métier ni compte préexistant : un compte
-        # Administrateur avec mot de passe aléatoire est créé au premier lancement
-        # par run_desktop_server.py (assurer_admin_par_defaut). db_seed.sqlite3
-        # n'est jamais commité au dépôt (voir .gitignore) — régénéré à chaque build.
+      - name: Génère une base de départ avec des données de démo fictives
+        # demo_data.json (commité au dépôt) ne contient que des données inventées —
+        # aucune donnée réelle, contrairement à seed_data.json/db_seed.sqlite3 qui
+        # restent hors de git (voir .gitignore). db_seed.sqlite3 lui-même est
+        # régénéré à chaque build, jamais commité.
         working-directory: backend
         env:
           DJANGO_SETTINGS_MODULE: gestion_stock.settings_desktop
@@ -52,6 +52,7 @@ jobs:
         shell: bash
         run: |
           python manage.py migrate
+          python manage.py loaddata demo_data.json
           mv "$SANTESTOCK_DATA_DIR/db.sqlite3" db_seed.sqlite3
 
       - name: Fige le backend avec PyInstaller (Windows)

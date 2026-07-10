@@ -1,7 +1,7 @@
 {
   "name": "santestock-desktop",
   "productName": "SanteStock",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "SantéStock — application desktop",
   "main": "main.js",
   "private": true,

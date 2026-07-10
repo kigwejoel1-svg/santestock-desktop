@@ -1,16 +1,22 @@
 # SantéStock Desktop
 
-Version desktop Windows de SantéStock (Electron + backend Django figé + SQLite), générée à partir du projet original `gestion_stock`, qui reste inchangé.
+Version desktop (Windows + macOS) de SantéStock (Electron + backend Django figé + SQLite), générée à partir du projet original `gestion_stock`, qui reste inchangé. Dépôt : https://github.com/kigwejoel1-svg/santestock-desktop
 
-## Utilisation
+## Deux façons d'obtenir un exécutable
 
-- **Installateur** : `dist/SanteStock Setup 1.0.0.exe` — installation par utilisateur (pas besoin de droits admin), raccourcis bureau/menu démarrer créés automatiquement.
-- **Désinstallation** : via "Applications" Windows. Les données (`%APPDATA%\SanteStock\db.sqlite3`) sont conservées, pas supprimées à la désinstallation.
-- Aucun Python ni PostgreSQL requis sur la machine de l'utilisateur final.
+1. **Build local (`dist/SanteStock Setup 1.0.0.exe`)** — construit à la main sur cette machine Windows, embarque **les vraies données** exportées de PostgreSQL. Réservé à l'usage local, jamais poussé sur GitHub (voir `.gitignore` : `db_seed.sqlite3` et `seed_data.json` restent hors du dépôt).
+2. **Builds GitHub Actions (`.exe` + `.dmg`)** — déclenchés par un tag (`git tag vX.Y.Z && git push origin vX.Y.Z`) ou manuellement depuis l'onglet Actions. Embarquent des **données de démonstration entièrement fictives** (voir ci-dessous), jamais les vraies données.
+
+- **Désinstallation** : les données (`db.sqlite3` dans le dossier de données utilisateur) sont conservées, pas supprimées.
+- Aucun Python ni PostgreSQL requis sur la machine de l'utilisateur final, quelle que soit la plateforme.
 
 ## Données
 
-La base embarquée au premier lancement (`backend/db_seed.sqlite3`) contient les données réelles exportées de la base PostgreSQL au moment de la génération (10/07/2026) : 49 médicaments, 4 utilisateurs, historique des ventes/mouvements/audit. Chaque installation démarre avec cette même base tant qu'aucune n'a encore tourné (premier lancement uniquement — les lancements suivants réutilisent la base déjà créée dans `%APPDATA%\SanteStock`).
+- **Build local** : base pré-remplie avec les vraies données exportées de PostgreSQL au moment de la génération (10/07/2026) — 49 médicaments, 4 utilisateurs, historique des ventes/mouvements/audit.
+- **Builds GitHub (démo)** : base générée depuis `backend/demo_data.json` (commité au dépôt, entièrement fictif — voir `backend/generate_demo_data.py` pour le script qui l'a produit) : 19 médicaments inventés, 2 fournisseurs fictifs, 3 comptes de démonstration.
+  - Identifiants de démo (mêmes pour les 3 rôles) : `admin` / `pharmacien` / `caissier`, mot de passe **`Demo1234!`**.
+- Dans tous les cas, si jamais une base ne contient aucun compte Administrateur au démarrage (cas limite), `run_desktop_server.py` en crée un automatiquement avec un mot de passe aléatoire, écrit dans `identifiants_admin_initial.txt` à côté de `db.sqlite3`.
+- Chaque installation démarre avec sa base embarquée tant qu'aucune n'a encore tourné (premier lancement uniquement — les lancements suivants réutilisent la base déjà créée dans le dossier de données utilisateur).
 
 ## Reconstruire après une modification du code
 

@@ -1,0 +1,890 @@
+[
+{
+  "model": "stock.categorie",
+  "pk": 1,
+  "fields": {
+    "nom": "Antibiotiques"
+  }
+},
+{
+  "model": "stock.categorie",
+  "pk": 2,
+  "fields": {
+    "nom": "Antalgiques"
+  }
+},
+{
+  "model": "stock.categorie",
+  "pk": 3,
+  "fields": {
+    "nom": "Antipaludiques"
+  }
+},
+{
+  "model": "stock.categorie",
+  "pk": 4,
+  "fields": {
+    "nom": "Antihistaminiques"
+  }
+},
+{
+  "model": "stock.categorie",
+  "pk": 5,
+  "fields": {
+    "nom": "Vitamines"
+  }
+},
+{
+  "model": "stock.categorie",
+  "pk": 6,
+  "fields": {
+    "nom": "Consommables Médicaux"
+  }
+},
+{
+  "model": "stock.fournisseur",
+  "pk": 1,
+  "fields": {
+    "nom": "PharmaDistrib Demo",
+    "telephone": "+000000001",
+    "email": "contact@pharmadistrib.demo",
+    "adresse": null
+  }
+},
+{
+  "model": "stock.fournisseur",
+  "pk": 2,
+  "fields": {
+    "nom": "MediSupply Demo",
+    "telephone": "+000000002",
+    "email": "contact@medisupply.demo",
+    "adresse": null
+  }
+},
+{
+  "model": "stock.medicament",
+  "pk": 1,
+  "fields": {
+    "nom": "Paracétamol 500mg",
+    "molecule": "Paracétamol",
+    "categorie": 2,
+    "quantite_stock": 200,
+    "seuil_alerte": 15,
+    "date_expiration": "2027-07-10",
+    "prix_unitaire": "500.00"
+  }
+},
+{
+  "model": "stock.medicament",
+  "pk": 2,
+  "fields": {
+    "nom": "Ibuprofène 400mg",
+    "molecule": "Ibuprofène",
+    "categorie": 2,
+    "quantite_stock": 150,
+    "seuil_alerte": 15,
+    "date_expiration": "2027-07-10",
+    "prix_unitaire": "750.00"
+  }
+},
+{
+  "model": "stock.medicament",
+  "pk": 3,
+  "fields": {
+    "nom": "Amoxicilline 500mg",
+    "molecule": "Amoxicilline trihydrate",
+    "categorie": 1,
+    "quantite_stock": 80,
+    "seuil_alerte": 10,
+    "date_expiration": "2027-07-10",
+    "prix_unitaire": "1500.00"
+  }
+},
+{
+  "model": "stock.medicament",
+  "pk": 4,
+  "fields": {
+    "nom": "Azithromycine 250mg",
+    "molecule": "Azithromycine",
+    "categorie": 1,
+    "quantite_stock": 40,
+    "seuil_alerte": 10,
+    "date_expiration": "2027-07-10",
+    "prix_unitaire": "2500.00"
+  }
+},
+{
+  "model": "stock.medicament",
+  "pk": 5,
+  "fields": {
+    "nom": "Artéméther/Luméfantrine",
+    "molecule": "Artéméther + Luméfantrine",
+    "categorie": 3,
+    "quantite_stock": 60,
+    "seuil_alerte": 10,
+    "date_expiration": "2027-07-10",
+    "prix_unitaire": "3000.00"
+  }
+},
+{
+  "model": "stock.medicament",
+  "pk": 6,
+  "fields": {
+    "nom": "Cétirizine 10mg",
+    "molecule": "Cétirizine",
+    "categorie": 4,
+    "quantite_stock": 100,
+    "seuil_alerte": 10,
+    "date_expiration": "2027-07-10",
+    "prix_unitaire": "800.00"
+  }
+},
+{
+  "model": "stock.medicament",
+  "pk": 7,
+  "fields": {
+    "nom": "Oméprazole 20mg",
+    "molecule": "Oméprazole",
+    "categorie": 2,
+    "quantite_stock": 90,
+    "seuil_alerte": 10,
+    "date_expiration": "2027-07-10",
+    "prix_unitaire": "1200.00"
+  }
+},
+{
+  "model": "stock.medicament",
+  "pk": 8,
+  "fields": {
+    "nom": "Métronidazole 500mg",
+    "molecule": "Métronidazole",
+    "categorie": 1,
+    "quantite_stock": 70,
+    "seuil_alerte": 10,
+    "date_expiration": "2027-07-10",
+    "prix_unitaire": "1000.00"
+  }
+},
+{
+  "model": "stock.medicament",
+  "pk": 9,
+  "fields": {
+    "nom": "Ciprofloxacine 500mg",
+    "molecule": "Ciprofloxacine",
+    "categorie": 1,
+    "quantite_stock": 8,
+    "seuil_alerte": 10,
+    "date_expiration": "2027-07-10",
+    "prix_unitaire": "1800.00"
+  }
+},
+{
+  "model": "stock.medicament",
+  "pk": 10,
+  "fields": {
+    "nom": "Vitamine C 1000mg",
+    "molecule": "Acide ascorbique",
+    "categorie": 5,
+    "quantite_stock": 120,
+    "seuil_alerte": 15,
+    "date_expiration": "2027-07-10",
+    "prix_unitaire": "600.00"
+  }
+},
+{
+  "model": "stock.medicament",
+  "pk": 11,
+  "fields": {
+    "nom": "Multivitamines",
+    "molecule": "Complexe multivitaminé",
+    "categorie": 5,
+    "quantite_stock": 60,
+    "seuil_alerte": 10,
+    "date_expiration": "2027-07-10",
+    "prix_unitaire": "2000.00"
+  }
+},
+{
+  "model": "stock.medicament",
+  "pk": 12,
+  "fields": {
+    "nom": "Gants latex (boîte)",
+    "molecule": "",
+    "categorie": 6,
+    "quantite_stock": 30,
+    "seuil_alerte": 5,
+    "date_expiration": "2027-07-10",
+    "prix_unitaire": "3500.00"
+  }
+},
+{
+  "model": "stock.medicament",
+  "pk": 13,
+  "fields": {
+    "nom": "Seringues 5ml (boîte)",
+    "molecule": "",
+    "categorie": 6,
+    "quantite_stock": 45,
+    "seuil_alerte": 10,
+    "date_expiration": "2027-07-10",
+    "prix_unitaire": "2800.00"
+  }
+},
+{
+  "model": "stock.medicament",
+  "pk": 14,
+  "fields": {
+    "nom": "Compresses stériles",
+    "molecule": "",
+    "categorie": 6,
+    "quantite_stock": 5,
+    "seuil_alerte": 10,
+    "date_expiration": "2027-07-10",
+    "prix_unitaire": "1500.00"
+  }
+},
+{
+  "model": "stock.medicament",
+  "pk": 15,
+  "fields": {
+    "nom": "Doliprane 1000mg",
+    "molecule": "Paracétamol",
+    "categorie": 2,
+    "quantite_stock": 110,
+    "seuil_alerte": 15,
+    "date_expiration": "2027-07-10",
+    "prix_unitaire": "900.00"
+  }
+},
+{
+  "model": "stock.medicament",
+  "pk": 16,
+  "fields": {
+    "nom": "Spasfon",
+    "molecule": "Phloroglucinol",
+    "categorie": 2,
+    "quantite_stock": 3,
+    "seuil_alerte": 10,
+    "date_expiration": "2027-07-10",
+    "prix_unitaire": "1700.00"
+  }
+},
+{
+  "model": "stock.medicament",
+  "pk": 17,
+  "fields": {
+    "nom": "Efferalgan 500mg",
+    "molecule": "Paracétamol",
+    "categorie": 2,
+    "quantite_stock": 95,
+    "seuil_alerte": 15,
+    "date_expiration": "2027-07-10",
+    "prix_unitaire": "850.00"
+  }
+},
+{
+  "model": "stock.medicament",
+  "pk": 18,
+  "fields": {
+    "nom": "Aspirine 500mg",
+    "molecule": "Acide acétylsalicylique",
+    "categorie": 2,
+    "quantite_stock": 130,
+    "seuil_alerte": 15,
+    "date_expiration": "2027-07-10",
+    "prix_unitaire": "400.00"
+  }
+},
+{
+  "model": "stock.medicament",
+  "pk": 19,
+  "fields": {
+    "nom": "Vitamine D3",
+    "molecule": "Cholécalciférol",
+    "categorie": 5,
+    "quantite_stock": 55,
+    "seuil_alerte": 10,
+    "date_expiration": "2027-07-10",
+    "prix_unitaire": "1100.00"
+  }
+},
+{
+  "model": "stock.lotstock",
+  "pk": 1,
+  "fields": {
+    "medicament": 1,
+    "numero_lot": "",
+    "quantite_initiale": 200,
+    "quantite_restante": 200,
+    "date_expiration": "2027-07-10",
+    "date_entree": "2026-07-10T23:32:22.599Z",
+    "fournisseur": 1,
+    "prix_achat": "300.00"
+  }
+},
+{
+  "model": "stock.lotstock",
+  "pk": 2,
+  "fields": {
+    "medicament": 2,
+    "numero_lot": "",
+    "quantite_initiale": 150,
+    "quantite_restante": 150,
+    "date_expiration": "2027-07-10",
+    "date_entree": "2026-07-10T23:32:22.667Z",
+    "fournisseur": 1,
+    "prix_achat": "450.00"
+  }
+},
+{
+  "model": "stock.lotstock",
+  "pk": 3,
+  "fields": {
+    "medicament": 3,
+    "numero_lot": "",
+    "quantite_initiale": 80,
+    "quantite_restante": 80,
+    "date_expiration": "2027-07-10",
+    "date_entree": "2026-07-10T23:32:22.729Z",
+    "fournisseur": 1,
+    "prix_achat": "900.00"
+  }
+},
+{
+  "model": "stock.lotstock",
+  "pk": 4,
+  "fields": {
+    "medicament": 4,
+    "numero_lot": "",
+    "quantite_initiale": 40,
+    "quantite_restante": 40,
+    "date_expiration": "2027-07-10",
+    "date_entree": "2026-07-10T23:32:22.789Z",
+    "fournisseur": 1,
+    "prix_achat": "1500.00"
+  }
+},
+{
+  "model": "stock.lotstock",
+  "pk": 5,
+  "fields": {
+    "medicament": 5,
+    "numero_lot": "",
+    "quantite_initiale": 60,
+    "quantite_restante": 60,
+    "date_expiration": "2027-07-10",
+    "date_entree": "2026-07-10T23:32:22.849Z",
+    "fournisseur": 1,
+    "prix_achat": "1800.00"
+  }
+},
+{
+  "model": "stock.lotstock",
+  "pk": 6,
+  "fields": {
+    "medicament": 6,
+    "numero_lot": "",
+    "quantite_initiale": 100,
+    "quantite_restante": 100,
+    "date_expiration": "2027-07-10",
+    "date_entree": "2026-07-10T23:32:22.908Z",
+    "fournisseur": 1,
+    "prix_achat": "480.00"
+  }
+},
+{
+  "model": "stock.lotstock",
+  "pk": 7,
+  "fields": {
+    "medicament": 7,
+    "numero_lot": "",
+    "quantite_initiale": 90,
+    "quantite_restante": 90,
+    "date_expiration": "2027-07-10",
+    "date_entree": "2026-07-10T23:32:22.975Z",
+    "fournisseur": 1,
+    "prix_achat": "720.00"
+  }
+},
+{
+  "model": "stock.lotstock",
+  "pk": 8,
+  "fields": {
+    "medicament": 8,
+    "numero_lot": "",
+    "quantite_initiale": 70,
+    "quantite_restante": 70,
+    "date_expiration": "2027-07-10",
+    "date_entree": "2026-07-10T23:32:23.037Z",
+    "fournisseur": 1,
+    "prix_achat": "600.00"
+  }
+},
+{
+  "model": "stock.lotstock",
+  "pk": 9,
+  "fields": {
+    "medicament": 9,
+    "numero_lot": "",
+    "quantite_initiale": 8,
+    "quantite_restante": 8,
+    "date_expiration": "2027-07-10",
+    "date_entree": "2026-07-10T23:32:23.099Z",
+    "fournisseur": 1,
+    "prix_achat": "1080.00"
+  }
+},
+{
+  "model": "stock.lotstock",
+  "pk": 10,
+  "fields": {
+    "medicament": 10,
+    "numero_lot": "",
+    "quantite_initiale": 120,
+    "quantite_restante": 120,
+    "date_expiration": "2027-07-10",
+    "date_entree": "2026-07-10T23:32:23.168Z",
+    "fournisseur": 1,
+    "prix_achat": "360.00"
+  }
+},
+{
+  "model": "stock.lotstock",
+  "pk": 11,
+  "fields": {
+    "medicament": 11,
+    "numero_lot": "",
+    "quantite_initiale": 60,
+    "quantite_restante": 60,
+    "date_expiration": "2027-07-10",
+    "date_entree": "2026-07-10T23:32:23.229Z",
+    "fournisseur": 1,
+    "prix_achat": "1200.00"
+  }
+},
+{
+  "model": "stock.lotstock",
+  "pk": 12,
+  "fields": {
+    "medicament": 12,
+    "numero_lot": "",
+    "quantite_initiale": 30,
+    "quantite_restante": 30,
+    "date_expiration": "2027-07-10",
+    "date_entree": "2026-07-10T23:32:23.288Z",
+    "fournisseur": 1,
+    "prix_achat": "2100.00"
+  }
+},
+{
+  "model": "stock.lotstock",
+  "pk": 13,
+  "fields": {
+    "medicament": 13,
+    "numero_lot": "",
+    "quantite_initiale": 45,
+    "quantite_restante": 45,
+    "date_expiration": "2027-07-10",
+    "date_entree": "2026-07-10T23:32:23.351Z",
+    "fournisseur": 1,
+    "prix_achat": "1680.00"
+  }
+},
+{
+  "model": "stock.lotstock",
+  "pk": 14,
+  "fields": {
+    "medicament": 14,
+    "numero_lot": "",
+    "quantite_initiale": 5,
+    "quantite_restante": 5,
+    "date_expiration": "2027-07-10",
+    "date_entree": "2026-07-10T23:32:23.427Z",
+    "fournisseur": 1,
+    "prix_achat": "900.00"
+  }
+},
+{
+  "model": "stock.lotstock",
+  "pk": 15,
+  "fields": {
+    "medicament": 15,
+    "numero_lot": "",
+    "quantite_initiale": 110,
+    "quantite_restante": 110,
+    "date_expiration": "2027-07-10",
+    "date_entree": "2026-07-10T23:32:23.498Z",
+    "fournisseur": 1,
+    "prix_achat": "540.00"
+  }
+},
+{
+  "model": "stock.lotstock",
+  "pk": 16,
+  "fields": {
+    "medicament": 16,
+    "numero_lot": "",
+    "quantite_initiale": 3,
+    "quantite_restante": 3,
+    "date_expiration": "2027-07-10",
+    "date_entree": "2026-07-10T23:32:23.559Z",
+    "fournisseur": 1,
+    "prix_achat": "1020.00"
+  }
+},
+{
+  "model": "stock.lotstock",
+  "pk": 17,
+  "fields": {
+    "medicament": 17,
+    "numero_lot": "",
+    "quantite_initiale": 95,
+    "quantite_restante": 95,
+    "date_expiration": "2027-07-10",
+    "date_entree": "2026-07-10T23:32:23.618Z",
+    "fournisseur": 1,
+    "prix_achat": "510.00"
+  }
+},
+{
+  "model": "stock.lotstock",
+  "pk": 18,
+  "fields": {
+    "medicament": 18,
+    "numero_lot": "",
+    "quantite_initiale": 130,
+    "quantite_restante": 130,
+    "date_expiration": "2027-07-10",
+    "date_entree": "2026-07-10T23:32:23.678Z",
+    "fournisseur": 1,
+    "prix_achat": "240.00"
+  }
+},
+{
+  "model": "stock.lotstock",
+  "pk": 19,
+  "fields": {
+    "medicament": 19,
+    "numero_lot": "",
+    "quantite_initiale": 55,
+    "quantite_restante": 55,
+    "date_expiration": "2027-07-10",
+    "date_entree": "2026-07-10T23:32:23.743Z",
+    "fournisseur": 1,
+    "prix_achat": "660.00"
+  }
+},
+{
+  "model": "stock.mouvementstock",
+  "pk": 1,
+  "fields": {
+    "medicament": 1,
+    "lot": 1,
+    "type_mouvement": "ENTREE",
+    "quantite": 200,
+    "date_mouvement": "2026-07-10T23:32:22.612Z",
+    "fournisseur": 1,
+    "motif": "Stock initial (démo)"
+  }
+},
+{
+  "model": "stock.mouvementstock",
+  "pk": 2,
+  "fields": {
+    "medicament": 2,
+    "lot": 2,
+    "type_mouvement": "ENTREE",
+    "quantite": 150,
+    "date_mouvement": "2026-07-10T23:32:22.681Z",
+    "fournisseur": 1,
+    "motif": "Stock initial (démo)"
+  }
+},
+{
+  "model": "stock.mouvementstock",
+  "pk": 3,
+  "fields": {
+    "medicament": 3,
+    "lot": 3,
+    "type_mouvement": "ENTREE",
+    "quantite": 80,
+    "date_mouvement": "2026-07-10T23:32:22.744Z",
+    "fournisseur": 1,
+    "motif": "Stock initial (démo)"
+  }
+},
+{
+  "model": "stock.mouvementstock",
+  "pk": 4,
+  "fields": {
+    "medicament": 4,
+    "lot": 4,
+    "type_mouvement": "ENTREE",
+    "quantite": 40,
+    "date_mouvement": "2026-07-10T23:32:22.803Z",
+    "fournisseur": 1,
+    "motif": "Stock initial (démo)"
+  }
+},
+{
+  "model": "stock.mouvementstock",
+  "pk": 5,
+  "fields": {
+    "medicament": 5,
+    "lot": 5,
+    "type_mouvement": "ENTREE",
+    "quantite": 60,
+    "date_mouvement": "2026-07-10T23:32:22.863Z",
+    "fournisseur": 1,
+    "motif": "Stock initial (démo)"
+  }
+},
+{
+  "model": "stock.mouvementstock",
+  "pk": 6,
+  "fields": {
+    "medicament": 6,
+    "lot": 6,
+    "type_mouvement": "ENTREE",
+    "quantite": 100,
+    "date_mouvement": "2026-07-10T23:32:22.928Z",
+    "fournisseur": 1,
+    "motif": "Stock initial (démo)"
+  }
+},
+{
+  "model": "stock.mouvementstock",
+  "pk": 7,
+  "fields": {
+    "medicament": 7,
+    "lot": 7,
+    "type_mouvement": "ENTREE",
+    "quantite": 90,
+    "date_mouvement": "2026-07-10T23:32:22.990Z",
+    "fournisseur": 1,
+    "motif": "Stock initial (démo)"
+  }
+},
+{
+  "model": "stock.mouvementstock",
+  "pk": 8,
+  "fields": {
+    "medicament": 8,
+    "lot": 8,
+    "type_mouvement": "ENTREE",
+    "quantite": 70,
+    "date_mouvement": "2026-07-10T23:32:23.052Z",
+    "fournisseur": 1,
+    "motif": "Stock initial (démo)"
+  }
+},
+{
+  "model": "stock.mouvementstock",
+  "pk": 9,
+  "fields": {
+    "medicament": 9,
+    "lot": 9,
+    "type_mouvement": "ENTREE",
+    "quantite": 8,
+    "date_mouvement": "2026-07-10T23:32:23.115Z",
+    "fournisseur": 1,
+    "motif": "Stock initial (démo)"
+  }
+},
+{
+  "model": "stock.mouvementstock",
+  "pk": 10,
+  "fields": {
+    "medicament": 10,
+    "lot": 10,
+    "type_mouvement": "ENTREE",
+    "quantite": 120,
+    "date_mouvement": "2026-07-10T23:32:23.184Z",
+    "fournisseur": 1,
+    "motif": "Stock initial (démo)"
+  }
+},
+{
+  "model": "stock.mouvementstock",
+  "pk": 11,
+  "fields": {
+    "medicament": 11,
+    "lot": 11,
+    "type_mouvement": "ENTREE",
+    "quantite": 60,
+    "date_mouvement": "2026-07-10T23:32:23.244Z",
+    "fournisseur": 1,
+    "motif": "Stock initial (démo)"
+  }
+},
+{
+  "model": "stock.mouvementstock",
+  "pk": 12,
+  "fields": {
+    "medicament": 12,
+    "lot": 12,
+    "type_mouvement": "ENTREE",
+    "quantite": 30,
+    "date_mouvement": "2026-07-10T23:32:23.305Z",
+    "fournisseur": 1,
+    "motif": "Stock initial (démo)"
+  }
+},
+{
+  "model": "stock.mouvementstock",
+  "pk": 13,
+  "fields": {
+    "medicament": 13,
+    "lot": 13,
+    "type_mouvement": "ENTREE",
+    "quantite": 45,
+    "date_mouvement": "2026-07-10T23:32:23.367Z",
+    "fournisseur": 1,
+    "motif": "Stock initial (démo)"
+  }
+},
+{
+  "model": "stock.mouvementstock",
+  "pk": 14,
+  "fields": {
+    "medicament": 14,
+    "lot": 14,
+    "type_mouvement": "ENTREE",
+    "quantite": 5,
+    "date_mouvement": "2026-07-10T23:32:23.442Z",
+    "fournisseur": 1,
+    "motif": "Stock initial (démo)"
+  }
+},
+{
+  "model": "stock.mouvementstock",
+  "pk": 15,
+  "fields": {
+    "medicament": 15,
+    "lot": 15,
+    "type_mouvement": "ENTREE",
+    "quantite": 110,
+    "date_mouvement": "2026-07-10T23:32:23.513Z",
+    "fournisseur": 1,
+    "motif": "Stock initial (démo)"
+  }
+},
+{
+  "model": "stock.mouvementstock",
+  "pk": 16,
+  "fields": {
+    "medicament": 16,
+    "lot": 16,
+    "type_mouvement": "ENTREE",
+    "quantite": 3,
+    "date_mouvement": "2026-07-10T23:32:23.574Z",
+    "fournisseur": 1,
+    "motif": "Stock initial (démo)"
+  }
+},
+{
+  "model": "stock.mouvementstock",
+  "pk": 17,
+  "fields": {
+    "medicament": 17,
+    "lot": 17,
+    "type_mouvement": "ENTREE",
+    "quantite": 95,
+    "date_mouvement": "2026-07-10T23:32:23.632Z",
+    "fournisseur": 1,
+    "motif": "Stock initial (démo)"
+  }
+},
+{
+  "model": "stock.mouvementstock",
+  "pk": 18,
+  "fields": {
+    "medicament": 18,
+    "lot": 18,
+    "type_mouvement": "ENTREE",
+    "quantite": 130,
+    "date_mouvement": "2026-07-10T23:32:23.692Z",
+    "fournisseur": 1,
+    "motif": "Stock initial (démo)"
+  }
+},
+{
+  "model": "stock.mouvementstock",
+  "pk": 19,
+  "fields": {
+    "medicament": 19,
+    "lot": 19,
+    "type_mouvement": "ENTREE",
+    "quantite": 55,
+    "date_mouvement": "2026-07-10T23:32:23.759Z",
+    "fournisseur": 1,
+    "motif": "Stock initial (démo)"
+  }
+},
+{
+  "model": "auth.user",
+  "pk": 1,
+  "fields": {
+    "password": "pbkdf2_sha256$600000$WGn2GCdyPPgKWtabU1wbCs$lQqnk6/rfS3UUGHkXTGIcSsJmUx86fl1f7kbgbT7yp4=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "admin",
+    "first_name": "Administrateur",
+    "last_name": "Démo",
+    "email": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-07-10T23:32:23.790Z",
+    "groups": [
+      [
+        "Administrateur"
+      ]
+    ],
+    "user_permissions": []
+  }
+},
+{
+  "model": "auth.user",
+  "pk": 2,
+  "fields": {
+    "password": "pbkdf2_sha256$600000$6knLfGX4n9tfqbgv9vDduj$2ARRDYmxKjd+WqLr58yaq6MrRsR6G86n7y73s5PcmpU=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "pharmacien",
+    "first_name": "Pharmacien",
+    "last_name": "Démo",
+    "email": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-07-10T23:32:24.336Z",
+    "groups": [
+      [
+        "Pharmacien"
+      ]
+    ],
+    "user_permissions": []
+  }
+},
+{
+  "model": "auth.user",
+  "pk": 3,
+  "fields": {
+    "password": "pbkdf2_sha256$600000$yRHasVXlaCQQFu0hcFYdkn$5is13ZPObLvTV5o64EdpuE495EYU95SgTKVcxAuVEEM=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "caissier",
+    "first_name": "Caissier",
+    "last_name": "Démo",
+    "email": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-07-10T23:32:24.872Z",
+    "groups": [
+      [
+        "Caissier"
+      ]
+    ],
+    "user_permissions": []
+  }
+}
+]
